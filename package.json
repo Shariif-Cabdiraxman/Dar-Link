@@ -1,0 +1,30 @@
+{
+  "name": "health-record-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "lint": "oxlint src",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "vite": "8.4.5",
+    "@vitejs/plugin-react": "6.3.1",
+    "@tailwindcss/vite": "4.3.5",
+    "typescript": "7.1.2",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/node": "26.6.12",
+    "oxlint": "1.98.0"
+  }
+}
