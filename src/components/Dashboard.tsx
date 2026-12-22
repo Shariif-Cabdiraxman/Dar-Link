@@ -5,6 +5,7 @@ import type {BloodRequest} from '../features/blood/schemas'
 import type {Role} from '../lib/permissions'
 import {facilities,dayOffset,demoDate} from '../services/mock/api'
 import {ActivityDial,palette} from './ActivityDial'
+import {SelectMenu} from './SelectMenu'
 type Props={patients:Patient[];requests:BloodRequest[];role:Role;navigate:(p:string)=>void;patientTable:()=>React.ReactNode;onRefresh:()=>void}
 function Spark({values}:{values:number[]}){
  const max=Math.max(1,...values),points=values.map((v,i)=>[i*250/(values.length-1),36-v/max*30])
@@ -35,7 +36,7 @@ export function Dashboard({patients,requests,role,navigate,patientTable,onRefres
  </button>)}</div>
  <div className="ref-middle"><section className="ref-panel activity-panel">
  <div className="ref-panel-head"><div><h2>Record activity</h2><p>{sources.size} of {facilities.length} facilities, last {period} days</p></div><div className="ref-controls">
- <select aria-label="Activity period" value={period} onChange={e=>setPeriod(Number(e.target.value))}><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option></select>
+ <SelectMenu label="Activity period" value={String(period)} onChange={v=>setPeriod(Number(v))} icon="calendar" options={[7,30,90].map(n=>({value:String(n),label:'Last '+n+' days'}))}/>
  <details className="chart-menu"><summary aria-label="Chart display options" title="Display options"><Icon name="sliders" size={16}/></summary><div className="chart-popover"><strong>Sources</strong>{facilities.map((f,i)=><label key={f}><input type="checkbox" checked={sources.has(f)} onChange={()=>toggleSource(f)}/><i style={{background:palette[i]}}/>{f.replace(' Hospital','')}</label>)}<strong>Layers</strong><label><input type="checkbox" checked={previous} onChange={e=>setPrevious(e.target.checked)}/>Previous period</label><label><input type="checkbox" checked={pace} onChange={e=>setPace(e.target.checked)}/>Pace marker</label><label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>Active consent only</label><button onClick={()=>{setSources(new Set(facilities));setPrevious(true);setPace(true);setConsent(false)}}>Reset display</button></div></details>
  <button aria-label="Refresh activity" title="Refresh activity" onClick={()=>{setRefresh(refresh+1);onRefresh()}}><Icon name="refresh" size={16}/></button></div></div>
  <div className="activity-content"><div className="chart-holder" key={period+':'+refresh}><ActivityDial patients={patients} period={period} sources={sources} previous={previous} pace={pace} consent={consent} onSelect={(from,to)=>toPatients({from,to,sources:[...sources].join('|'),...(consent?{consent:'true'}:{})})}/></div>
@@ -50,9 +51,9 @@ export function Dashboard({patients,requests,role,navigate,patientTable,onRefres
  <button className="show-sources" onClick={()=>setShowSources(!showSources)}>{showSources?'Show fewer facilities':'Show all '+facilities.length+' facilities'} <Icon name={showSources?'down':'chevron'} size={14}/></button>
  </div></div><div className="ref-panel-foot"><span>Demo records · select a slice to explore</span><span>As of 22 Dec 2026</span></div>
  </section>
- <section className="ref-panel categories-panel"><div className="ref-panel-head"><div><h2>Top {category.toLowerCase()}</h2><p>Registered patient distribution</p></div><select aria-label="Category breakdown" className="category-select" value={category} onChange={e=>setCategory(e.target.value)}><option>Blood groups</option><option>Facilities</option></select></div>
+ <section className="ref-panel categories-panel"><div className="ref-panel-head"><div><h2>Top {category.toLowerCase()}</h2><p>Registered patient distribution</p></div><SelectMenu label="Category breakdown" value={category} onChange={setCategory} options={['Blood groups','Facilities'].map(v=>({value:v,label:v}))}/></div>
  <div className="category-list">{groups.map(([g,n],i)=><button key={g} className="category-row" onClick={()=>toPatients(category==='Blood groups'?{group:g}:{facility:g})}><span className="category-icon" style={{background:palette[i%8]+'25',color:palette[i%8]}}><Icon name={category==='Blood groups'?'drop':'building'} size={17}/></span><span><strong>{g}</strong><small>{n.toLocaleString()} records</small></span><b style={{color:palette[i%8],background:palette[i%8]+'19'}}>{(n/patients.length*100).toFixed(1)}%</b></button>)}</div>
  <div className="ref-panel-foot"><span>{groups.length} categories</span><span>{patients.length.toLocaleString()} records</span></div></section></div>
- {role==='Doctor'&&<section className="ref-panel registry-panel"><div className="ref-panel-head"><div><h2>Patient registry</h2><p>Search, filter and explore records</p></div><button onClick={()=>navigate('/patients')}>View all</button></div>{patientTable()}</section>}
+ {(role==='Doctor'||role==='Super admin')&&<section className="ref-panel registry-panel"><div className="ref-panel-head"><div><h2>Patient registry</h2><p>Search, filter and explore records</p></div><button onClick={()=>navigate('/patients')}>View all</button></div>{patientTable()}</section>}
  </div>
 }

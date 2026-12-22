@@ -2,8 +2,8 @@ import {useState} from 'react'
 import {DataGrid,type Column} from './DataGrid'
 import {donors,stock,staff,audits,dayOffset} from '../services/mock/api'
 import type {BloodRequest} from '../features/blood/schemas'
-type Props={kind:string;requests:BloodRequest[];navigate:(p:string)=>void}
-export function OperationalViews({kind,requests,navigate}:Props){
+type Props={kind:string;requests:BloodRequest[];navigate:(p:string)=>void;initialStatus?:string}
+export function OperationalViews({kind,requests,navigate,initialStatus=''}:Props){
  const [detail,setDetail]=useState<{title:string;fields:[string,string][]}|null>(null)
  const requestRows=requests.filter(r=>kind==='open-requests'?['submitted','approved','matching'].includes(r.status):kind==='urgent-requests'?r.urgency==='Urgent'&&['submitted','approved','matching'].includes(r.status):kind==='matching-requests'?r.status==='matching':kind==='fulfilled-requests'?r.status==='fulfilled':true)
  const reqCols:Column<BloodRequest>[]=[{key:'id',label:'Request',value:r=>r.id},{key:'group',label:'Group',value:r=>r.group},{key:'component',label:'Component',value:r=>r.component},{key:'units',label:'Units',value:r=>r.units},{key:'urgency',label:'Urgency',value:r=>r.urgency},{key:'status',label:'Status',value:r=>r.status},{key:'needed',label:'Needed by',value:r=>r.neededBy}]
@@ -11,7 +11,7 @@ export function OperationalViews({kind,requests,navigate}:Props){
  const units=stock.filter(s=>kind==='expired-stock'?s.expiry<dayOffset(0):kind==='expiring-stock'?s.expiry>=dayOffset(0)&&s.expiry<=dayOffset(7):kind==='available-stock'?s.expiry>=dayOffset(0):true)
  const show=(title:string,row:object)=>setDetail({title,fields:Object.entries(row).map(([k,v])=>[k,String(v)])})
  let grid
- if(kind.includes('requests'))grid=<DataGrid rows={requestRows} columns={reqCols} rowKey={r=>r.id} onOpen={r=>navigate('/blood/requests/'+r.id)} filters={[{label:'Status',values:['submitted','approved','matching','fulfilled','cancelled','rejected'],value:r=>r.status},{label:'Urgency',values:['Urgent','Routine'],value:r=>r.urgency}]}/>
+ if(kind.includes('requests'))grid=<DataGrid rows={requestRows} columns={reqCols} rowKey={r=>r.id} initialFilter={initialStatus?'Status':''} initialValue={initialStatus} onOpen={r=>navigate('/blood/requests/'+r.id)} filters={[{label:'Status',values:['submitted','approved','matching','fulfilled','cancelled','rejected'],value:r=>r.status},{label:'Urgency',values:['Urgent','Routine'],value:r=>r.urgency}]}/>
  else if(data)grid=<DataGrid rows={data} columns={[{key:'id',label:'Donor ID',value:r=>r.id},{key:'name',label:'Name',value:r=>r.name},{key:'group',label:'Group',value:r=>r.group},{key:'status',label:'Review status',value:r=>r.status}]} rowKey={r=>r.id} onOpen={r=>show(r.id,r)} filters={[{label:'Status',values:['Recorded','Review required'],value:r=>r.status}]}/>
  else if(kind.includes('stock'))grid=<DataGrid rows={units} columns={[{key:'id',label:'Unit',value:r=>r.id},{key:'group',label:'Group',value:r=>r.group},{key:'component',label:'Component',value:r=>r.component},{key:'expiry',label:'Expiry',value:r=>r.expiry},{key:'state',label:'Status',value:r=>r.expiry<dayOffset(0)?'Expired':'In date'}]} rowKey={r=>r.id} onOpen={r=>show(r.id,r)} filters={[{label:'Group',values:[...new Set(stock.map(s=>s.group))],value:r=>r.group}]}/>
  else if(kind==='staff')grid=<DataGrid rows={staff} columns={[{key:'name',label:'Staff member',value:r=>r.name},{key:'role',label:'Role',value:r=>r.role},{key:'status',label:'Licence',value:r=>r.status}]} rowKey={r=>r.name+r.role} onOpen={r=>show(r.name,r)} filters={[{label:'Role',values:['Doctor','Blood-bank staff','Facility admin','Privacy officer'],value:r=>r.role}]}/>

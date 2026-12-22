@@ -1,12 +1,13 @@
 import {useState} from 'react'
 import indicators from '../services/world-bank.json'
+import {SelectMenu} from './SelectMenu'
 export function PublicInsights(){
  const [code,setCode]=useState(indicators[0].code),[range,setRange]=useState(25),[focus,setFocus]=useState<number|null>(null)
  const series=indicators.find(x=>x.code===code)!,values=series.values.slice(-range),lo=Math.min(...values.map(x=>x.value)),hi=Math.max(...values.map(x=>x.value)),span=hi-lo||1
  const pts=values.map((v,i)=>({x:45+i*670/Math.max(1,values.length-1),y:220-(v.value-lo)/span*180,...v})),chosen=pts[focus??pts.length-1]??pts[pts.length-1]
  const format=(n:number)=>n.toLocaleString('en',{maximumFractionDigits:2})
  return <div className="public-insights"><div className="ref-panel"><div className="ref-panel-head"><div><h2>Public health indicators</h2><p>Somalia · World Bank national estimates</p></div><a href="https://data.worldbank.org/country/so" target="_blank" rel="noreferrer">World Bank ↗</a></div>
- <div className="public-controls"><label>Indicator<select value={code} onChange={e=>{setCode(e.target.value);setFocus(null)}}>{indicators.map(x=><option key={x.code} value={x.code}>{x.name}</option>)}</select></label><label>History<select value={range} onChange={e=>{setRange(Number(e.target.value));setFocus(null)}}><option value={5}>Latest 5 observations</option><option value={10}>Latest 10 observations</option><option value={25}>All observations</option></select></label></div>
+ <div className="public-controls"><label>Indicator<SelectMenu label="Indicator" value={code} onChange={v=>{setCode(v);setFocus(null)}} options={indicators.map(x=>({value:x.code,label:x.name}))} searchable/></label><label>History<SelectMenu label="History" value={String(range)} onChange={v=>{setRange(Number(v));setFocus(null)}} options={[{value:'5',label:'Latest 5 observations'},{value:'10',label:'Latest 10 observations'},{value:'25',label:'All observations'}]}/></label></div>
  <div className="public-value"><small>{chosen.year}</small><strong>{format(chosen.value)}</strong><span>{series.name}</span></div>
  <svg viewBox="0 0 760 260" className="public-chart" role="group" tabIndex={0} aria-label="Indicator history. Use arrow keys to explore." onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setFocus(Math.min(pts.length-1,Math.max(0,(focus??pts.length-1)+(e.key==='ArrowLeft'?-1:1))))}}}>
  {[40,85,130,175,220].map((y,i)=><g key={y}><path d={'M45 '+y+'H715'} stroke="var(--line)" strokeDasharray="3 4"/><text x="3" y={y+4} fill="var(--muted)" fontSize="10">{(hi-span*i/4).toLocaleString('en',{notation:'compact',maximumFractionDigits:1})}</text></g>)}

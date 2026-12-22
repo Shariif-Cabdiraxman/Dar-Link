@@ -26,14 +26,14 @@ export function ActivityDial({patients,period,sources,previous,pace,consent,onSe
  return <div className="dial-interactive" tabIndex={0} role="group" aria-label="Record activity dial. Use arrow keys to explore days and Enter to open records."
  onMouseLeave={()=>setHover(null)} onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End','Enter'].includes(e.key)){e.preventDefault();if(e.key==='Enter'&&chosen){onSelect(chosen.from,chosen.to);return}const next=e.key==='Home'?0:e.key==='End'?bins-1:((focus??-1)+(e.key==='ArrowLeft'?-1:1)+bins)%bins;setLocked(next);setHover(null)}}}>
  <svg className="radial" viewBox="0 0 360 360" aria-hidden="true">
- <defs><pattern id="dialdots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".55" fill="#626262"/></pattern></defs>
+ <defs><pattern id="dialdots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".55" fill="var(--dial-dots,#626262)"/></pattern></defs>
  <circle cx="180" cy="180" r="138" fill="url(#dialdots)" opacity=".4"/>
  {[68,99,139,158].map(r=><circle key={r} cx="180" cy="180" r={r} fill="none" stroke="var(--line)" strokeWidth="1"/>)}
  {byFacility.map((n,i)=>{if(!n||!total)return null;const start=-90+offset/total*360;offset+=n;const end=-90+offset/total*360;return <path key={i} d={arc(158,start+1,Math.min(start+359.8,end-1))} fill="none" stroke={palette[i]} strokeWidth="5" strokeLinecap="round"/>})}
  {pace&&<circle cx="180" cy="180" r={78+52*Math.min(1,(priorTotal/bins)/max)} fill="none" stroke="#a2a2a2" strokeDasharray="3 5" opacity=".55"/>}
  {data.map((d,i)=>{const a=-90+(i+.5)*360/bins;let radius=78;const [x,y]=pt(78,a),[u,v]=pt(130,a);return <g key={i}>
- <line x1={x} y1={y} x2={u} y2={v} stroke={focus===i?'#777':'#303030'} strokeWidth={bins>10?9:15} strokeLinecap="round"/>
- {previous&&d.prev>0&&(()=>{const [x1,y1]=pt(78,a),[x2,y2]=pt(78+52*d.prev/max,a);return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#777" strokeWidth={bins>10?12:19} strokeLinecap="round" opacity=".55"/>})()}
+ <line x1={x} y1={y} x2={u} y2={v} stroke={focus===i?'var(--dial-focus,#777)':'var(--dial-track,#303030)'} strokeWidth={bins>10?9:15} strokeLinecap="round"/>
+ {previous&&d.prev>0&&(()=>{const [x1,y1]=pt(78,a),[x2,y2]=pt(78+52*d.prev/max,a);return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--dial-prior,#777)" strokeWidth={bins>10?12:19} strokeLinecap="round" opacity=".55"/>})()}
  {d.counts.map((n,j)=>{if(!n)return null;const end=radius+52*n/max;const [x1,y1]=pt(radius,a),[x2,y2]=pt(end,a);radius=end;return <line key={j} x1={x1} y1={y1} x2={x2} y2={y2} stroke={palette[j]} strokeWidth={bins>10?8:14} strokeLinecap="butt"/>})}
  <path d={'M180 180 L'+pt(151,a-180/bins).join(' ')+' A151 151 0 0 1 '+pt(151,a+180/bins).join(' ')+' Z'} fill="transparent" className="dial-hit" onMouseEnter={()=>setHover(i)} onClick={()=>setLocked(locked===i?null:i)} />
  </g>})}

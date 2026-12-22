@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createServer} from 'vite'
 import {readFileSync} from 'node:fs'
-const server=await createServer({configFile:false,server:{middlewareMode:true},appType:'custom'})
+const server=await createServer({configFile:false,server:{middlewareMode:true,hmr:false,ws:false},appType:'custom'})
 try {
  const {recordApi,bloodApi,donors,stock,facilities}=await server.ssrLoadModule('/src/services/mock/api.ts')
  const patients=await recordApi.list(),requests=await bloodApi.requests()

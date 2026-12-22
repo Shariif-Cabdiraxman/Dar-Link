@@ -5,7 +5,7 @@ import {bloodApi,requestHistory} from '../services/mock/api'
 export function RequestDetail({request:r,role,online,onUpdate}:{request:BloodRequest;role:Role;online:boolean;onUpdate:()=>void}){
  const [confirm,setConfirm]=useState<BloodRequest['status']|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false)
  const next:Partial<Record<BloodRequest['status'],BloodRequest['status']>>={submitted:'approved',approved:'matching',matching:'fulfilled'}
- const staff=role==='Blood-bank staff',canCancel=['submitted','approved','matching'].includes(r.status)&&(staff||role==='Doctor')
+ const staff=role==='Blood-bank staff'||role==='Super admin',canCancel=['submitted','approved','matching'].includes(r.status)&&(staff||role==='Doctor')
  const apply=async()=>{if(!confirm||busy)return;setBusy(true);try{await bloodApi.transition(r.id,confirm);setConfirm(null);onUpdate()}catch{setError('The request could not be updated.')}finally{setBusy(false)}}
  return <div className="request-detail-grid"><section className="ref-panel form"><h2>Request details</h2>
  {([['Request',r.id],['Patient reference',r.patientId],['Blood group',r.group],['Component',r.component],['Units',String(r.units)],['Urgency',r.urgency],['Needed by',r.neededBy],['Status',r.status]] as [string,string][]).map(([k,v])=><div className="detail-row" key={k}><strong>{k}</strong><span>{v}</span></div>)}
