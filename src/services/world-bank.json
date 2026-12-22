@@ -1,0 +1,440 @@
+[
+  {
+    "code": "SP.POP.TOTL",
+    "name": "Population, total",
+    "values": [
+      {
+        "year": 2000,
+        "value": 8838713
+      },
+      {
+        "year": 2001,
+        "value": 9198493
+      },
+      {
+        "year": 2002,
+        "value": 9550063
+      },
+      {
+        "year": 2003,
+        "value": 9909157
+      },
+      {
+        "year": 2004,
+        "value": 10280998
+      },
+      {
+        "year": 2005,
+        "value": 10644228
+      },
+      {
+        "year": 2006,
+        "value": 10975502
+      },
+      {
+        "year": 2007,
+        "value": 11322582
+      },
+      {
+        "year": 2008,
+        "value": 11663084
+      },
+      {
+        "year": 2009,
+        "value": 11961201
+      },
+      {
+        "year": 2010,
+        "value": 12261756
+      },
+      {
+        "year": 2011,
+        "value": 12348830
+      },
+      {
+        "year": 2012,
+        "value": 12461160
+      },
+      {
+        "year": 2013,
+        "value": 12869594
+      },
+      {
+        "year": 2014,
+        "value": 13339491
+      },
+      {
+        "year": 2015,
+        "value": 13806963
+      },
+      {
+        "year": 2016,
+        "value": 14348740
+      },
+      {
+        "year": 2017,
+        "value": 14916629
+      },
+      {
+        "year": 2018,
+        "value": 15452487
+      },
+      {
+        "year": 2019,
+        "value": 16030971
+      },
+      {
+        "year": 2020,
+        "value": 16651191
+      },
+      {
+        "year": 2021,
+        "value": 17271431
+      },
+      {
+        "year": 2022,
+        "value": 17801897
+      },
+      {
+        "year": 2023,
+        "value": 18358615
+      },
+      {
+        "year": 2024,
+        "value": 19009151
+      }
+    ]
+  },
+  {
+    "code": "SP.DYN.LE00.IN",
+    "name": "Life expectancy at birth, total (years)",
+    "values": [
+      {
+        "year": 2000,
+        "value": 50.747
+      },
+      {
+        "year": 2001,
+        "value": 50.829
+      },
+      {
+        "year": 2002,
+        "value": 50.82
+      },
+      {
+        "year": 2003,
+        "value": 50.721
+      },
+      {
+        "year": 2004,
+        "value": 50.685
+      },
+      {
+        "year": 2005,
+        "value": 50.894
+      },
+      {
+        "year": 2006,
+        "value": 50.915
+      },
+      {
+        "year": 2007,
+        "value": 50.885
+      },
+      {
+        "year": 2008,
+        "value": 51.456
+      },
+      {
+        "year": 2009,
+        "value": 52.101
+      },
+      {
+        "year": 2010,
+        "value": 48.9
+      },
+      {
+        "year": 2011,
+        "value": 32.453
+      },
+      {
+        "year": 2012,
+        "value": 49.138
+      },
+      {
+        "year": 2013,
+        "value": 54.016
+      },
+      {
+        "year": 2014,
+        "value": 54.442
+      },
+      {
+        "year": 2015,
+        "value": 55.056
+      },
+      {
+        "year": 2016,
+        "value": 55.283
+      },
+      {
+        "year": 2017,
+        "value": 52.19
+      },
+      {
+        "year": 2018,
+        "value": 54.767
+      },
+      {
+        "year": 2019,
+        "value": 57.249
+      },
+      {
+        "year": 2020,
+        "value": 57.095
+      },
+      {
+        "year": 2021,
+        "value": 55.703
+      },
+      {
+        "year": 2022,
+        "value": 53.931
+      },
+      {
+        "year": 2023,
+        "value": 58.816
+      },
+      {
+        "year": 2024,
+        "value": 58.967
+      }
+    ]
+  },
+  {
+    "code": "SH.IMM.MEAS",
+    "name": "Immunization, measles (% of children ages 12-23 months)",
+    "values": [
+      {
+        "year": 2000,
+        "value": 24
+      },
+      {
+        "year": 2001,
+        "value": 20
+      },
+      {
+        "year": 2002,
+        "value": 45
+      },
+      {
+        "year": 2003,
+        "value": 40
+      },
+      {
+        "year": 2004,
+        "value": 40
+      },
+      {
+        "year": 2005,
+        "value": 35
+      },
+      {
+        "year": 2006,
+        "value": 35
+      },
+      {
+        "year": 2007,
+        "value": 35
+      },
+      {
+        "year": 2008,
+        "value": 34
+      },
+      {
+        "year": 2009,
+        "value": 43
+      },
+      {
+        "year": 2010,
+        "value": 46
+      },
+      {
+        "year": 2011,
+        "value": 46
+      },
+      {
+        "year": 2012,
+        "value": 46
+      },
+      {
+        "year": 2013,
+        "value": 47
+      },
+      {
+        "year": 2014,
+        "value": 48
+      },
+      {
+        "year": 2015,
+        "value": 50
+      },
+      {
+        "year": 2016,
+        "value": 51
+      },
+      {
+        "year": 2017,
+        "value": 52
+      },
+      {
+        "year": 2018,
+        "value": 53
+      },
+      {
+        "year": 2019,
+        "value": 52
+      },
+      {
+        "year": 2020,
+        "value": 52
+      },
+      {
+        "year": 2021,
+        "value": 58
+      },
+      {
+        "year": 2022,
+        "value": 69
+      },
+      {
+        "year": 2023,
+        "value": 63
+      },
+      {
+        "year": 2024,
+        "value": 64
+      }
+    ]
+  },
+  {
+    "code": "SH.MED.PHYS.ZS",
+    "name": "Physicians (per 1,000 people)",
+    "values": [
+      {
+        "year": 2006,
+        "value": 0.027
+      },
+      {
+        "year": 2014,
+        "value": 0.048
+      }
+    ]
+  },
+  {
+    "code": "SH.DYN.MORT",
+    "name": "Mortality rate, under-5 (per 1,000 live births)",
+    "values": [
+      {
+        "year": 2000,
+        "value": 173.2
+      },
+      {
+        "year": 2001,
+        "value": 173.2
+      },
+      {
+        "year": 2002,
+        "value": 173.2
+      },
+      {
+        "year": 2003,
+        "value": 173.2
+      },
+      {
+        "year": 2004,
+        "value": 173.2
+      },
+      {
+        "year": 2005,
+        "value": 173.2
+      },
+      {
+        "year": 2006,
+        "value": 172.6
+      },
+      {
+        "year": 2007,
+        "value": 170.5
+      },
+      {
+        "year": 2008,
+        "value": 166.7
+      },
+      {
+        "year": 2009,
+        "value": 162.4
+      },
+      {
+        "year": 2010,
+        "value": 186.7
+      },
+      {
+        "year": 2011,
+        "value": 363.1
+      },
+      {
+        "year": 2012,
+        "value": 185.4
+      },
+      {
+        "year": 2013,
+        "value": 143.2
+      },
+      {
+        "year": 2014,
+        "value": 138.6
+      },
+      {
+        "year": 2015,
+        "value": 134.3
+      },
+      {
+        "year": 2016,
+        "value": 130.2
+      },
+      {
+        "year": 2017,
+        "value": 156.4
+      },
+      {
+        "year": 2018,
+        "value": 136.4
+      },
+      {
+        "year": 2019,
+        "value": 118.4
+      },
+      {
+        "year": 2020,
+        "value": 114.7
+      },
+      {
+        "year": 2021,
+        "value": 111
+      },
+      {
+        "year": 2022,
+        "value": 143.1
+      },
+      {
+        "year": 2023,
+        "value": 104.3
+      },
+      {
+        "year": 2024,
+        "value": 101.1
+      }
+    ]
+  }
+]
