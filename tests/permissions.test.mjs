@@ -1,9 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import ts from 'typescript'
 import { readFileSync } from 'node:fs'
 const source=readFileSync(new URL('../src/lib/permissions.ts',import.meta.url),'utf8')
-const js=ts.transpile(source,{module:ts.ModuleKind.ESNext})
+const js=source.replace(/^export type .*$/gm,'').replace('(role:Role,action:Action,verified=true):boolean','(role,action,verified=true)').replace(':Record<Role,Action[]>','')
 const {can}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 test('doctor access requires verification',()=>{
  assert.equal(can('Doctor','records',true),true)
