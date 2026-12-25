@@ -1,0 +1,43 @@
+/* Compact navigation */
+.ref-shell .brand{height:54px}
+.side-context{display:flex;align-items:center;gap:8px;margin:10px 12px 1px;padding:7px 8px;color:var(--accent);border-bottom:1px solid var(--line);font-size:13px}
+.ref-shell .side-nav{padding:11px 9px}
+.ref-shell .nav-group{margin:1px 0}
+.ref-shell .nav-group summary{min-height:34px}
+.ref-shell .sub-nav{padding:2px 0 4px 12px;margin-left:14px}
+.ref-shell .sub-nav .nav{min-height:32px;margin:1px 0;padding:3px 7px}
+.side-portals{margin-top:15px;padding-top:10px;border-top:1px solid var(--line)}
+.portal-shortcut{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px 9px;border-radius:8px;font-size:13px;color:var(--text)}
+.portal-shortcut:hover{background:var(--hover)}
+.portal-short-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:var(--soft);color:var(--primary)}
+.portal-shortcut>svg:last-child{margin-left:auto;color:var(--muted)}
+/* Dashboard card charts */
+.ref-shell .ref-card{overflow:visible;display:flex;flex-direction:column;position:relative;cursor:default;transition:border-color .18s,background-color .18s}
+.ref-shell .ref-card:focus-within,.ref-shell .ref-card:hover{border-color:var(--line);background:var(--surface)}
+.metric-card-link{display:block;text-align:left;width:100%;border:0;background:transparent;color:var(--text);border-radius:12px 12px 0 0}
+.metric-card-link:hover .ref-value{color:var(--primary)}
+.metric-card-link:focus-visible{outline-offset:2px}
+.card-graph{padding:7px 16px 12px;height:58px;align-items:center;flex:1}
+.mini-graph{position:relative;width:100%;height:34px;cursor:crosshair;border-radius:5px;outline:none}
+.mini-graph:focus-visible{outline:2px solid var(--primary);outline-offset:4px}
+.mini-graph svg{display:block;width:100%;height:100%;overflow:visible}
+.mini-line{stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:500;stroke-dashoffset:0;animation:draw-line .55s ease-out}
+@keyframes draw-line{from{stroke-dashoffset:500}to{stroke-dashoffset:0}}
+.mini-bars,.mini-segments{display:flex;align-items:flex-end;gap:3px;width:100%;height:100%}
+.mini-bars span{flex:1;min-width:2px;border-radius:3px 3px 1px 1px;opacity:.68;transition:height .22s ease,opacity .15s,transform .15s}
+.mini-bars span.current{opacity:1;transform:translateY(-2px)}
+.mini-segments{align-items:center;gap:3px}
+.mini-segments span{height:8px;border-radius:5px;opacity:.8;transition:height .16s,opacity .16s}
+.mini-segments span.current{height:12px;opacity:1}
+.mini-tooltip{pointer-events:none;position:absolute;z-index:12;bottom:calc(100% + 7px);left:0;min-width:130px;max-width:220px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 5px 16px #0003;font-size:11px;line-height:1.4;animation:show-tip .12s ease-out;color:var(--text)}
+.mini-tooltip strong,.mini-tooltip span,.mini-tooltip small{display:block}
+.mini-tooltip span{color:var(--muted)}
+.mini-tooltip i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.mini-tooltip small{color:var(--primary);font-size:10px}
+@keyframes show-tip{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.portal-metric{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.portal-metric-link{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;color:var(--text);width:100%}
+.portal-metric-link>svg{margin-left:auto;color:var(--muted)}
+.portal-metric .mini-graph{height:17px}
+.portal-metric .mini-tooltip{left:auto;right:0}
+@media(prefers-reduced-motion:reduce){.mini-line,.mini-tooltip{animation:none}.mini-bars span,.mini-segments span{transition:none}}

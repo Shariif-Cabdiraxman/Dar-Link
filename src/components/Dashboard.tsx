@@ -6,18 +6,25 @@ import type {Role} from '../lib/permissions'
 import {facilities,dayOffset,demoDate} from '../services/mock/api'
 import {ActivityDial,palette} from './ActivityDial'
 import {SelectMenu} from './SelectMenu'
+import {SegmentedControl} from './glass/SegmentedControl'
+import {GlassSwitch} from './glass/GlassSwitch'
+import {AnimatedNumber} from './glass/AnimatedNumber'
+import {MiniGraph,type GraphPoint} from './MiniGraph'
 type Props={patients:Patient[];requests:BloodRequest[];role:Role;navigate:(p:string)=>void;patientTable:()=>React.ReactNode;onRefresh:()=>void}
-function Spark({values}:{values:number[]}){
- const max=Math.max(1,...values),points=values.map((v,i)=>[i*250/(values.length-1),36-v/max*30])
- return <svg className="spark" viewBox="0 0 250 40" preserveAspectRatio="none"><path d="M0 24H250" stroke="#555" strokeDasharray="3 4"/><polyline points={points.map(p=>p.join(',')).join(' ')} fill="none" stroke={palette[0]} strokeWidth="2" strokeLinejoin="round"/>{points.slice(-3).map(([x,y],i)=><circle key={i} cx={x} cy={y} r="2.5" fill={palette[i===1?2:0]}/>)}</svg>
-}
 export function Dashboard({patients,requests,role,navigate,patientTable,onRefresh}:Props){
  const [period,setPeriod]=useState(30),[sources,setSources]=useState(()=>new Set(facilities)),[previous,setPrevious]=useState(true),[pace,setPace]=useState(true),[consent,setConsent]=useState(false),[category,setCategory]=useState('Blood groups'),[refresh,setRefresh]=useState(0),[showSources,setShowSources]=useState(false)
  const active=patients.filter(p=>p.consent).length,open=requests.filter(r=>['submitted','approved','matching'].includes(r.status)).length,urgent=requests.filter(r=>r.urgency==='Urgent'&&['submitted','approved','matching'].includes(r.status)).length
  const range=dayOffset(-period+1),filtered=useMemo(()=>patients.filter(p=>sources.has(p.facility)&&p.updated>=range&&p.updated<=demoDate&&(!consent||p.consent)),[patients,sources,range,consent])
  const prev=patients.filter(p=>sources.has(p.facility)&&p.updated>=dayOffset(-period*2+1)&&p.updated<range&&(!consent||p.consent)).length
- const daily=Array.from({length:24},(_,i)=>{const day=patients.filter(p=>p.updated===dayOffset(-i));return day.length?100*day.filter(p=>p.consent).length/day.length:0}).reverse()
- const submitted=requests.filter(r=>r.status==='submitted').length,approved=requests.filter(r=>r.status==='approved').length
+ const days=Array.from({length:24},(_,i)=>dayOffset(i-23))
+ const dayCounts=new Map<string,{total:number;active:number}>()
+ for(const p of patients){const d=dayCounts.get(p.updated)??{total:0,active:0};d.total++;if(p.consent)d.active++;dayCounts.set(p.updated,d)}
+ const dayLabel=(d:string)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})
+ const dayPath=(d:string,consentOnly=false)=>'/patients?'+new URLSearchParams({from:d,to:d,...(consentOnly?{consent:'true'}:{})})
+ const recordPoints:GraphPoint[]=[{label:'Active consent',value:active,detail:active+' records',color:palette[0],path:'/patients?consent=true'},{label:'Consent required',value:patients.length-active,detail:(patients.length-active)+' records',color:palette[2],path:'/patients?consent=false'}]
+ const consentPoints:GraphPoint[]=days.map(d=>{const n=dayCounts.get(d),rate=n?.total?100*n.active/n.total:0;return {label:dayLabel(d),value:rate,detail:rate.toFixed(1)+'% active consent',color:palette[0],path:dayPath(d,true)}})
+ const statusPoints:GraphPoint[]=(['submitted','approved','matching'] as const).map((s,i)=>{const n=requests.filter(r=>r.status===s).length;return {label:s,value:n,detail:n+' requests',color:[palette[2],palette[0],palette[1]][i],path:'/blood/requests?status='+s}})
+ const urgencyPoints:GraphPoint[]=[{label:'Urgent',value:urgent,detail:urgent+' urgent requests',color:'var(--system-red)',path:'/views/urgent-requests'},{label:'Routine',value:open-urgent,detail:(open-urgent)+' routine requests',color:palette[0],path:'/views/open-requests'}]
  const groups=Object.entries(patients.reduce<Record<string,number>>((a,p)=>{const k=category==='Blood groups'?p.blood:p.facility;a[k]=(a[k]??0)+1;return a},{})).sort((a,b)=>b[1]-a[1])
  const toggleSource=(f:string)=>setSources(old=>{const n=new Set(old);if(n.has(f))n.delete(f);else n.add(f);return n})
  const toPatients=(params:Record<string,string>)=>navigate('/patients?'+new URLSearchParams(params).toString())
@@ -28,16 +35,17 @@ export function Dashboard({patients,requests,role,navigate,patientTable,onRefres
  {icon:'clock',title:'Urgent requests',sub:'Needs staff attention',value:String(urgent),suffix:'open',kind:3,foot:['Review required','Blood search'],path:'/views/urgent-requests'}
  ]
  return <div className="ref-dashboard">
- <div className="ref-cards">{cards.map(c=><button className="ref-card" key={c.title} onClick={()=>navigate(c.path)}>
+ <div className="ref-cards">{cards.map(c=><section className="ref-card" key={c.title}>
+ <button className="metric-card-link" onClick={()=>navigate(c.path)}>
  <div className="ref-card-title"><span className="ref-icon"><Icon name={c.icon} size={18}/></span><div><strong>{c.title}</strong><small>{c.sub}</small></div></div>
- <div className="ref-value">{c.value} <small>{c.suffix}</small></div>
- <div className="card-graph">{c.kind===0?<div className="tick-bar">{Array.from({length:38},(_,i)=><i key={i} style={{background:palette[i/38<active/patients.length?0:3]}}/>)}</div>:c.kind===1?<Spark values={daily}/>:c.kind===2?<div className="split-bar"><i style={{width:(open?submitted/open*100:0)+'%',background:palette[0]}}/><i style={{width:(open?approved/open*100:0)+' %',background:palette[2]}}/><i style={{background:palette[1]}}/></div>:<div className="delivery-line"><span className="ref-badge danger">Urgent</span><div className="progress"><i style={{width:(open?urgent/open*100:0)+'%',background:palette[3]}}/></div></div>}</div>
- <div className="ref-card-foot"><span><i style={{background:palette[0]}}/>{c.foot[0]}</span><span><i style={{background:palette[3]}}/>{c.foot[1]}</span></div>
- </button>)}</div>
+ <div className="ref-value">{c.value.endsWith('%')?c.value:<AnimatedNumber value={Number(c.value)}/>} <small>{c.suffix}</small></div></button>
+ <div className="card-graph"><MiniGraph label={c.title+' chart'} mode={c.kind===0?'ticks':c.kind===1?'line':'segments'} points={[recordPoints,consentPoints,statusPoints,urgencyPoints][c.kind]} onOpen={navigate}/></div>
+ <div className="ref-card-foot"><span><i style={{background:palette[0]}}/>{c.foot[0]}</span><span><i style={{background:c.kind===3?'var(--system-red)':'var(--system-orange)'}}/>{c.foot[1]}</span></div>
+ </section>)}</div>
  <div className="ref-middle"><section className="ref-panel activity-panel">
  <div className="ref-panel-head"><div><h2>Record activity</h2><p>{sources.size} of {facilities.length} facilities, last {period} days</p></div><div className="ref-controls">
- <SelectMenu label="Activity period" value={String(period)} onChange={v=>setPeriod(Number(v))} icon="calendar" options={[7,30,90].map(n=>({value:String(n),label:'Last '+n+' days'}))}/>
- <details className="chart-menu"><summary aria-label="Chart display options" title="Display options"><Icon name="sliders" size={16}/></summary><div className="chart-popover"><strong>Sources</strong>{facilities.map((f,i)=><label key={f}><input type="checkbox" checked={sources.has(f)} onChange={()=>toggleSource(f)}/><i style={{background:palette[i]}}/>{f.replace(' Hospital','')}</label>)}<strong>Layers</strong><label><input type="checkbox" checked={previous} onChange={e=>setPrevious(e.target.checked)}/>Previous period</label><label><input type="checkbox" checked={pace} onChange={e=>setPace(e.target.checked)}/>Pace marker</label><label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>Active consent only</label><button onClick={()=>{setSources(new Set(facilities));setPrevious(true);setPace(true);setConsent(false)}}>Reset display</button></div></details>
+ <SegmentedControl label="Activity period" value={String(period)} onChange={v=>setPeriod(Number(v))} options={[7,30,90].map(n=>({value:String(n),label:n+'d'}))}/>
+ <details className="chart-menu"><summary aria-label="Chart display options" title="Display options"><Icon name="sliders" size={16}/></summary><div className="chart-popover"><strong>Sources</strong>{facilities.map((f,i)=><label key={f}><input type="checkbox" checked={sources.has(f)} onChange={()=>toggleSource(f)}/><i style={{background:palette[i]}}/>{f.replace(' Hospital','')}</label>)}<strong>Layers</strong><GlassSwitch checked={previous} onChange={setPrevious}>Previous period</GlassSwitch><GlassSwitch checked={pace} onChange={setPace}>Pace marker</GlassSwitch><GlassSwitch checked={consent} onChange={setConsent}>Active consent only</GlassSwitch><button onClick={()=>{setSources(new Set(facilities));setPrevious(true);setPace(true);setConsent(false)}}>Reset display</button></div></details>
  <button aria-label="Refresh activity" title="Refresh activity" onClick={()=>{setRefresh(refresh+1);onRefresh()}}><Icon name="refresh" size={16}/></button></div></div>
  <div className="activity-content"><div className="chart-holder" key={period+':'+refresh}><ActivityDial patients={patients} period={period} sources={sources} previous={previous} pace={pace} consent={consent} onSelect={(from,to)=>toPatients({from,to,sources:[...sources].join('|'),...(consent?{consent:'true'}:{})})}/></div>
  <div className="activity-summary"><div className="summary-stats">

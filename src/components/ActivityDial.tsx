@@ -1,7 +1,7 @@
 import {useMemo,useState} from 'react'
 import type {Patient} from '../features/record/schemas'
 import {facilities,dayOffset,demoDate} from '../services/mock/api'
-export const palette=['#18bba5','#8191f5','#f5b91b','#ef5378','#32becb','#a477ef','#f58950','#64b96b']
+export const palette=['#18c5a4','#8178e7','#e6b522','#e95778','#39b8c9','#aa72e2','#e97c49','#58ad69']
 const short=(s:string)=>new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})
 const pt=(r:number,a:number)=>[180+r*Math.cos(a*Math.PI/180),180+r*Math.sin(a*Math.PI/180)]
 function arc(r:number,a:number,b:number){const [x,y]=pt(r,a),[u,v]=pt(r,b);return 'M '+x+' '+y+' A '+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+u+' '+v}
@@ -38,7 +38,7 @@ export function ActivityDial({patients,period,sources,previous,pace,consent,onSe
  <path d={'M180 180 L'+pt(151,a-180/bins).join(' ')+' A151 151 0 0 1 '+pt(151,a+180/bins).join(' ')+' Z'} fill="transparent" className="dial-hit" onMouseEnter={()=>setHover(i)} onClick={()=>setLocked(locked===i?null:i)} />
  </g>})}
  <g textAnchor="middle" fill="currentColor"><text x="180" y="154" fontSize="12" opacity=".65">{chosen?short(chosen.from):'Record activity'}</text><text x="180" y="184" fontSize="28" fontWeight="700">{chosen?totals[focus!]:total}</text><text x="180" y="204" fontSize="11" opacity=".7">{chosen?'Records in period':(previous?prev+' previous period':'Selected facilities')}</text>
- {chosen&&<text x="180" y="224" fontSize="10" fill="#18bba5">Click slice to pin</text>}</g>
+ {chosen&&<text x="180" y="224" fontSize="10" fill="var(--primary)">Click slice to pin</text>}</g>
  <g fill="var(--muted)" fontSize="10"><text x="185" y="13">{short(data[0].from)}</text><text x="4" y="177">{short(data[Math.floor(bins*.75)].from)}</text><text x="333" y="185">{short(data[Math.floor(bins*.25)].from)}</text></g>
  </svg>
  {hover!==null&&<div className="dial-tooltip"><strong>{short(data[hover].from)}</strong><span>{totals[hover]} records</span>{data[hover].counts.map((n,i)=>n>0&&<span key={i}><i style={{background:palette[i]}}/>{facilities[i].replace(' Hospital','')} · {n}</span>)}</div>}
