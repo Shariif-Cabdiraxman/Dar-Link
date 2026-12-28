@@ -4,7 +4,7 @@ import {StatusPill} from './StatusPill'
 import {MiniGraph,type GraphPoint} from './MiniGraph'
 import type {Role,Portal} from '../lib/permissions'
 import type {BloodRequest} from '../features/blood/schemas'
-import {stock,donors,staff,audits,dayOffset} from '../services/mock/api'
+import {stock,donors,staff,audits,dayOffset} from '../services/api'
 export function PortalHome({portal,role,requests,navigate}:{portal:Exclude<Portal,'records'>;role:Role;requests:BloodRequest[];navigate:(p:string)=>void}){
  const blood=portal==='blood',manage=role==='Blood-bank staff'||role==='Super admin',admin=role==='Facility admin'||role==='Super admin',privacy=role==='Privacy officer'||role==='Super admin'
  const open=requests.filter(r=>['submitted','approved','matching'].includes(r.status)),urgent=open.filter(r=>r.urgency==='Urgent')

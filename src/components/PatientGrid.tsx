@@ -1,6 +1,6 @@
 import {DataGrid} from './DataGrid'
 import type {Patient} from '../features/record/schemas'
-import {facilities} from '../services/mock/api'
+import {facilities} from '../services/config'
 import {useMemo} from 'react'
 export function PatientGrid({patients,navigate,compact=false,params=''}:{patients:Patient[];navigate:(p:string)=>void;compact?:boolean;params?:string}){
  const query=new URLSearchParams(params)

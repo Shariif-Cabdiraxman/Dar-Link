@@ -1,15 +1,24 @@
-# Progress
+# Implementation notes
 
 ## Implemented
-- Responsive workspace, theme switching, navigation and role-based screen access.
-- Fictional patient and blood request screens, basic registration, consent and emergency audit flows.
-- Donor, stock, staff and audit views.
 
-## Assumptions
-- Demo starts as a verified doctor and uses in-memory data.
-- The browser date displayed in the prototype is fixed to 22 Dec 2026 for consistent seed data.
+- Persistent SQLite records, request history, staff accounts, inventory, donor reviews and duplicate decisions
+- Cookie sessions, password hashing, server-side role checks, origin validation and login throttling
+- Consent-based clinical summary restrictions, logged emergency access and privacy review
+- Staff onboarding and manual doctor verification
+- Identifier-only QR label generation and printing
+- API integration tests, permission tests, fixture tests and browser workflow tests
 
-## Not verified / remaining
-- Full playbook phase completion, production authentication and backend enforcement.
-- Offline queue, full localization, QR printing, complete duplicate review and onboarding.
-- End-to-end and accessibility checks.
+## Remaining deployment work
+
+- Independent security, clinical and privacy assessments
+- Facility-scoped authorization and identity-provider integration
+- Database encryption, encrypted backups, monitoring and external audit retention
+- Credential rotation and recovery procedures
+- Offline synchronization with a reviewed conflict and privacy design
+- Complete Somali localization
+- Broader accessibility testing with assistive technologies
+
+## Data
+
+The development seed contains fictional records dated December 2026. The workspace uses the current UTC date for activity windows and expiry display. Production refuses databases marked as demo-seeded.

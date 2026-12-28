@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react'
 import type {Patient} from '../features/record/schemas'
-import {facilities,dayOffset,demoDate} from '../services/mock/api'
+import {facilities,dayOffset,demoDate} from '../services/config'
 export const palette=['#18c5a4','#8178e7','#e6b522','#e95778','#39b8c9','#aa72e2','#e97c49','#58ad69']
 const short=(s:string)=>new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})
 const pt=(r:number,a:number)=>[180+r*Math.cos(a*Math.PI/180),180+r*Math.sin(a*Math.PI/180)]
