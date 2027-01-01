@@ -1,0 +1,38 @@
+{
+  "name": "@daryeel/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "react": "*",
+    "react-dom": "*",
+    "react-router-dom": "*",
+    "@tanstack/react-query": "*",
+    "react-hook-form": "*",
+    "zod": "*",
+    "@hookform/resolvers": "*"
+  },
+  "devDependencies": {
+    "vite": "*",
+    "vitest": "*",
+    "jsdom": "*",
+    "@vitejs/plugin-react": "*",
+    "typescript": "~5.8.3",
+    "@types/react": "*",
+    "@types/react-dom": "*",
+    "@testing-library/react": "*",
+    "@testing-library/jest-dom": "*",
+    "eslint": "^9",
+    "typescript-eslint": "*",
+    "tailwindcss": "^3",
+    "postcss": "*",
+    "autoprefixer": "*",
+    "@playwright/test": "*"
+  }
+}

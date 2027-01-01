@@ -1,6 +1,0 @@
-.print-record-label{display:none}
-@media print{
- body > :not(.print-record-label){display:none!important}
- body > .print-record-label{display:block!important;color:#000;background:#fff;text-align:center;font:12pt sans-serif;overflow-wrap:anywhere}
- .print-record-label img{width:32mm;height:32mm;margin:auto}
-}

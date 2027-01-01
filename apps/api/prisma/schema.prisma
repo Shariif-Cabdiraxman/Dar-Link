@@ -1,0 +1,350 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Plan {
+  TRIAL
+  BASIC
+  PREMIUM
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum AlertType {
+  ALLERGY
+  CONDITION
+}
+
+enum VisitType {
+  OUTPATIENT
+  EMERGENCY
+  INPATIENT
+  FOLLOW_UP
+}
+
+enum VisitStatus {
+  OPEN
+  COMPLETED
+}
+
+enum TreatmentType {
+  MEDICINE
+  INJECTION
+  BANDAGE
+  VACCINE
+  SURGERY
+}
+
+enum LabStatus {
+  ORDERED
+  COMPLETED
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  ARRIVED
+  CANCELLED
+  NO_SHOW
+}
+
+model Hospital {
+  id               String          @id @default(uuid())
+  name             String
+  code             String          @unique
+  phone            String
+  email            String?
+  city             String
+  address          String?
+  plan             Plan            @default(TRIAL)
+  subscriptionEnds DateTime?       @db.Date
+  active           Boolean         @default(true)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  roles            Role[]
+  users            User[]
+  patients         Patient[]
+  auditLogs        AuditLog[]
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  hospitalId  String
+  hospital    Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  isStandard  Boolean  @default(false)
+  isDoctor    Boolean  @default(false)
+  permissions String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+
+  @@unique([hospitalId, name])
+  @@index([hospitalId])
+}
+
+model SearchAccount {
+  id        String     @id @default(uuid())
+  name      String
+  country   String
+  phone     String
+  email     String?
+  address   String?
+  active    Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  users     User[]
+  auditLogs AuditLog[]
+}
+
+model User {
+  id                 String         @id @default(uuid())
+  email              String         @unique
+  name               String
+  passwordHash       String
+  phone              String?
+  jobTitle           String?
+  specialisation     String?
+  licenseNumber      String?
+  isSystemAdmin      Boolean        @default(false)
+  active             Boolean        @default(true)
+  mustChangePassword Boolean        @default(false)
+  hospitalId         String?
+  hospital           Hospital?      @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  roleId             String?
+  role               Role?          @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  searchAccountId    String?
+  searchAccount      SearchAccount? @relation(fields: [searchAccountId], references: [id], onDelete: Restrict)
+  lastSignInAt       DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  sessions           Session[]
+  auditLogs          AuditLog[]
+
+  @@index([hospitalId])
+  @@index([roleId])
+  @@index([searchAccountId])
+}
+
+model Session {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  expiresAt  DateTime
+  lastSeenAt DateTime @default(now())
+  revokedAt  DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Patient {
+  id                      String        @id @default(uuid())
+  patientNumber           String        @unique
+  fullName                String
+  motherName              String
+  dateOfBirth             DateTime      @db.Date
+  gender                  Gender
+  bloodGroup              String?
+  nationalId              String?       @unique
+  phone                   String?
+  city                    String?
+  address                 String?
+  emergencyContactName    String?
+  emergencyContactPhone   String?
+  registeredByHospitalId  String
+  registeredByHospital    Hospital      @relation(fields: [registeredByHospitalId], references: [id], onDelete: Restrict)
+  registeredById          String
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+  allergies               AllergyCondition[]
+  visits                  Visit[]
+  appointments            Appointment[]
+
+  @@index([registeredByHospitalId])
+  @@index([fullName])
+}
+
+model AllergyCondition {
+  id             String    @id @default(uuid())
+  patientId      String
+  patient        Patient   @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  type           AlertType
+  text           String
+  active         Boolean   @default(true)
+  hospitalId     String
+  recordedById   String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  endedAt        DateTime?
+  endedById      String?
+  previousText   String?
+}
+
+model Visit {
+  id                  String          @id @default(uuid())
+  patientId           String
+  patient             Patient         @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  hospitalId          String
+  type                VisitType
+  status              VisitStatus     @default(OPEN)
+  doctorId            String?
+  createdById         String
+  appointmentId       String?
+  reason              String
+  temperature         Float?
+  systolic            Int?
+  diastolic           Int?
+  pulse               Int?
+  oxygen              Int?
+  weight              Float?
+  height              Float?
+  examinationNotes    String?
+  diagnosis           String?
+  treatmentPlan       String?
+  followUpDate        DateTime?       @db.Date
+  completedAt         DateTime?
+  completedById       String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  prescriptions       Prescription[]
+  treatments          TreatmentGiven[]
+  labTests            LabTest[]
+  documents           Document[]
+  changes             VisitChange[]
+
+  @@index([patientId])
+  @@index([hospitalId])
+  @@index([status])
+}
+
+model Prescription {
+  id             String    @id @default(uuid())
+  visitId        String
+  visit          Visit     @relation(fields: [visitId], references: [id], onDelete: Restrict)
+  hospitalId     String
+  medicine       String
+  dose           String
+  frequency      String
+  days           Int?
+  instructions   String?
+  prescribedById String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  stoppedAt      DateTime?
+  stoppedById    String?
+  stopReason     String?
+}
+
+model TreatmentGiven {
+  id             String        @id @default(uuid())
+  visitId        String
+  visit          Visit         @relation(fields: [visitId], references: [id], onDelete: Restrict)
+  hospitalId     String
+  type           TreatmentType
+  name           String
+  dose           String?
+  notes          String?
+  givenAt        DateTime
+  givenById      String
+  createdAt      DateTime      @default(now())
+  voidedAt       DateTime?
+  voidedById     String?
+  voidReason     String?
+}
+
+model LabTest {
+  id             String    @id @default(uuid())
+  visitId        String
+  visit          Visit     @relation(fields: [visitId], references: [id], onDelete: Restrict)
+  hospitalId     String
+  name           String
+  status         LabStatus @default(ORDERED)
+  result         String?
+  unit           String?
+  normalRange    String?
+  abnormal       Boolean   @default(false)
+  orderedById    String
+  orderedAt      DateTime  @default(now())
+  resultedById   String?
+  resultedAt     DateTime?
+  updatedAt      DateTime  @updatedAt
+}
+
+model Document {
+  id             String    @id @default(uuid())
+  visitId        String
+  visit          Visit     @relation(fields: [visitId], references: [id], onDelete: Restrict)
+  hospitalId     String
+  name           String
+  fileName       String
+  mimeType       String
+  size           Int
+  data           String    @db.Text
+  uploadedById   String
+  uploadedAt     DateTime  @default(now())
+  removedAt      DateTime?
+  removedById    String?
+  removedReason  String?
+  renamedAt      DateTime?
+  renamedById    String?
+}
+
+model VisitChange {
+  id         String   @id @default(uuid())
+  visitId    String
+  visit      Visit    @relation(fields: [visitId], references: [id], onDelete: Restrict)
+  hospitalId String
+  userId     String
+  at         DateTime @default(now())
+  field      String
+  oldValue   String?
+  newValue   String?
+}
+
+model Appointment {
+  id             String            @id @default(uuid())
+  patientId      String
+  patient        Patient           @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  hospitalId     String
+  doctorId       String
+  scheduledAt    DateTime
+  reason         String
+  status         AppointmentStatus @default(SCHEDULED)
+  createdById    String
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([hospitalId, scheduledAt])
+  @@index([patientId])
+}
+
+model AuditLog {
+  id              String         @id @default(uuid())
+  at              DateTime       @default(now())
+  actorId         String?
+  actor           User?          @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName       String
+  actorType       String
+  hospitalId      String?
+  hospital        Hospital?      @relation(fields: [hospitalId], references: [id], onDelete: SetNull)
+  searchAccountId String?
+  searchAccount   SearchAccount? @relation(fields: [searchAccountId], references: [id], onDelete: SetNull)
+  activity        String         @db.Text
+  fieldsChanged   String?
+  ipAddress       String
+  entityType      String?
+  entityId        String?
+
+  @@index([hospitalId, at])
+  @@index([searchAccountId, at])
+  @@index([at])
+}

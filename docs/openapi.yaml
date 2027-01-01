@@ -1,0 +1,272 @@
+openapi: 3.0.3
+info:
+  title: DaryeelLink API
+  version: 0.3.0
+paths:
+  /health:
+    get:
+      summary: Check API and database availability
+      responses:
+        '200':
+          description: API and database are healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  api: { type: string, example: ok }
+                  database: { type: string, example: ok }
+        '503': { $ref: '#/components/responses/Error' }
+  /auth/csrf:
+    get:
+      summary: Issue a CSRF cookie and token
+      responses:
+        '200':
+          description: Token for the X-CSRF-Token header
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token]
+                properties:
+                  token: { type: string }
+  /auth/login:
+    post:
+      summary: Sign in and set an HTTP-only session cookie
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200': { $ref: '#/components/responses/Principal' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /auth/me:
+    get:
+      summary: Return the current active account
+      security: [{ session: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Principal' }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/logout:
+    post:
+      summary: Revoke the session and clear its cookie
+      security: [{ session: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+      responses:
+        '204': { description: Signed out }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /facilities:
+    get:
+      summary: List facilities and their administrators
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: Facilities
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Facility' } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Create a facility
+      security: [{ session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FacilityCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Facility' }
+        default: { $ref: '#/components/responses/Error' }
+  /facilities/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      summary: Edit or deactivate a facility
+      security: [{ session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FacilityPatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Facility' }
+        default: { $ref: '#/components/responses/Error' }
+  /facilities/{id}/admins:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      summary: Create a facility administrator
+      security: [{ session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/ManagedUser' }
+        default: { $ref: '#/components/responses/Error' }
+  /users:
+    get:
+      summary: List users in the signed-in administrator's facility
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: Facility users
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ManagedUser' } }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Create a user in the signed-in administrator's facility
+      security: [{ session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/ManagedUser' }
+        default: { $ref: '#/components/responses/Error' }
+  /users/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      summary: Edit or deactivate a user in the signed-in administrator's facility
+      security: [{ session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserPatch' }
+      responses:
+        '200': { $ref: '#/components/responses/ManagedUser' }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: dl_session }
+  parameters:
+    Csrf:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema: { type: string }
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    Role:
+      type: string
+      enum: [SYSTEM_ADMIN, FACILITY_ADMIN, REGISTRAR, DOCTOR, NURSE, LAB]
+    Principal:
+      type: object
+      required: [id, name, email, role, facilityId]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { $ref: '#/components/schemas/Role' }
+        facilityId: { type: string, format: uuid, nullable: true }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+    StaffRole:
+      type: string
+      enum: [REGISTRAR, DOCTOR, NURSE, LAB]
+    Facility:
+      type: object
+      required: [id, name, active, admins]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        active: { type: boolean }
+        admins: { type: array, items: { $ref: '#/components/schemas/ManagedUser' } }
+    FacilityCreate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+    FacilityPatch:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        active: { type: boolean }
+    ManagedUser:
+      type: object
+      required: [id, name, email, role, active, facilityId]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { $ref: '#/components/schemas/Role' }
+        active: { type: boolean }
+        facilityId: { type: string, format: uuid }
+    AdminCreate:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 12, maxLength: 128 }
+    UserCreate:
+      allOf:
+        - { $ref: '#/components/schemas/AdminCreate' }
+        - type: object
+          required: [role]
+          properties:
+            role: { $ref: '#/components/schemas/StaffRole' }
+    UserPatch:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 12, maxLength: 128 }
+        role: { $ref: '#/components/schemas/StaffRole' }
+        active: { type: boolean }
+  responses:
+    Facility:
+      description: Facility
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Facility' }
+    ManagedUser:
+      description: User account
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ManagedUser' }
+    Principal:
+      description: Current account
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Principal' }
+    Error:
+      description: Request failed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

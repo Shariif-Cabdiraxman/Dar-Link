@@ -1,180 +1,53 @@
-<div align="center">
+# DaryeelLink
 
-# Dar-Link
+DaryeelLink is a health record platform for authorized facilities. Milestones 1–3 cover project setup, authentication, and facility administration.
 
-**A connected workspace for health records, blood services and facility administration.**
+## Local setup
 
-<img src="docs/assets/workspace-banner.svg" alt="Dar-Link connected care operations" width="100%" />
+Install Node.js, npm, and Docker Desktop with Linux containers. Copy `.env.example` to `.env`. Replace JWT_SECRET with at least 32 random characters and set a unique SEED_ADMIN_PASSWORD of at least 12 characters. Keep `.env` private.
 
-<p>
-  <a href="https://github.com/Shariif-Cabdiraxman/Dar-Link/actions/workflows/verify.yml"><img src="https://github.com/Shariif-Cabdiraxman/Dar-Link/actions/workflows/verify.yml/badge.svg" alt="Verification status" /></a>
-  <img src="https://img.shields.io/badge/Node.js-24%2B-43853D?logo=nodedotjs&logoColor=white" alt="Node.js 24+" />
-  <img src="https://img.shields.io/badge/React-19-087EA4?logo=react&logoColor=white" alt="React 19" />
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite" />
-</p>
-
-[Overview](#overview) · [Quick start](#quick-start) · [Workflows](#workflows) · [Architecture](#architecture) · [Verification](#verification) · [Deployment](#deployment) · [Security](#security)
-
-</div>
-
----
-
-## Overview
-
-Dar-Link brings patient records, blood requests, inventory and staff administration into a role-based workspace. The React client connects to a Node.js API backed by SQLite.
-
-| Workspace | Capabilities |
-| --- | --- |
-| **Health records** | Patient registry, registration, consent, clinical summaries, duplicate review and identifier-only QR labels |
-| **Blood services** | Request queues, status history, donor records and stock tracking |
-| **Administration** | Staff onboarding, manual doctor verification, audit events and emergency-access reviews |
-| **Analytics** | Record activity, facility filters and stored public health indicators |
-
-> [!WARNING]
-> **Clinical and privacy review required.** This implementation has not been approved for real patient data. Clinical suitability and transfusion decisions require qualified professional assessment.
-
-## Quick start
-
-### Requirements
-
-- Node.js 24 or newer
-- npm
-- A modern browser
-
-### Run locally
-
-```sh
-git clone https://github.com/Shariif-Cabdiraxman/Dar-Link.git
-cd Dar-Link
-npm ci
+```powershell
+npm install
+docker compose up -d
+npm run db:generate
+npm run db:deploy
+npm run db:seed
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal. The development command starts the API on port `3001` and Vite on port `5173` by default.
+Open http://localhost:5173. The seed creates one SYSTEM_ADMIN using SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD. Running the seed again leaves an existing account unchanged. If using http://127.0.0.1:5173, set WEB_ORIGIN and VITE_API_URL in `.env` to the matching 127.0.0.1 addresses.
 
-To change the Vite port, run `npm run dev -- --port 5187`. Set `DAR_API_PORT` to change the API port.
+## Manual checks
 
-<details>
-<summary><strong>Local demo accounts</strong></summary>
+### Milestone 1
+Open http://localhost:5173/health and http://localhost:3000/health. Both should report a healthy API and database. Stop the database with `docker compose stop db` and confirm the API returns 503. Start it again with `docker compose start db`.
 
-<br />
+### Milestone 2
+Open /login. Sign in with the seeded administrator. Try an incorrect password, then sign in correctly. Open /dashboard, sign out, and confirm /dashboard redirects to /login. The session cookie is HTTP-only and uses Secure in production. Production deployment requires HTTPS.
 
-Development seeds fictional records into `.data/dev.sqlite`. Role shortcuts on the sign-in screen fill in the demo credentials.
+### Milestone 3
+As SYSTEM_ADMIN, open Manage facilities. Create two facilities and an administrator for each. Edit and deactivate a facility. Sign in as a FACILITY_ADMIN of the active facility, open Manage facility users, and create or edit a staff account. A facility administrator can only manage staff in their own facility. Deactivating an account or facility revokes its sessions.
 
-| Role | Email |
-| --- | --- |
-| Doctor | `doctor@dar-link.test` |
-| Blood-bank staff | `blood@dar-link.test` |
-| Facility admin | `admin@dar-link.test` |
-| Privacy officer | `privacy@dar-link.test` |
-| Super admin | `super@dar-link.test` |
+## Checks
 
-**Demo password** `DarLinkDemo!2026`
+Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. API tests use database doubles. The live health endpoint checks PostgreSQL. The full clinical Playwright journey belongs to the later journey milestone.
 
-Changes persist across restarts. To reset the demo, stop the application and remove the development database and its SQLite sidecar files. Keep the demo database separate from real environments.
+## Local verification installation
 
-</details>
+This machine also has PostgreSQL 16.16 installed under `%LOCALAPPDATA%\DaryeelLink\pgsql16`. Its development data is in `%LOCALAPPDATA%\DaryeelLink\data16`, and it currently listens on port 5432. This was used to verify migrations, login, and facility isolation while Windows administrator access for Docker was unavailable.
 
-## Workflows
+Before starting the Compose database, stop the local server to free port 5432.
 
-| Role | Access |
-| --- | --- |
-| Doctor | Search and register patients, manage consent, edit summaries, print QR labels and submit blood requests |
-| Blood-bank staff | Review requests, update request statuses, record stock and review donor records |
-| Facility admin | Create and manage doctor and blood-bank accounts, including manual doctor verification |
-| Privacy officer | Inspect audit events and review emergency-access events |
-| Super admin | Access all portals and manage staff roles |
-
-Emergency access requires a reason and creates a reviewable audit event. Administrators cannot change their own account status.
-
-### Request lifecycle
-
-```mermaid
-flowchart LR
-  S[Submitted] --> A[Approved]
-  A --> M[Matching]
-  M --> F[Fulfilled]
-  S --> R[Rejected]
-  S --> C[Cancelled]
-  A --> C
-  M --> C
-  classDef active fill:#e0f3ef,stroke:#087b79,color:#134e4a
-  classDef terminal fill:#edf2f7,stroke:#64748b,color:#26364a
-  class S,A,M,F active
-  class R,C terminal
+```powershell
+& "$env:LOCALAPPDATA\DaryeelLink\pgsql16\bin\pg_ctl.exe" -D "$env:LOCALAPPDATA\DaryeelLink\data16" -w stop
+docker compose up -d
+npm run db:deploy
+npm run db:seed
 ```
 
-The API validates each transition and records status history. Authorized staff may reject a submitted request or cancel an open request.
+The local data directory remains intact. To use it again, stop the Compose database and start the local server.
 
-## Architecture
-
-```mermaid
-flowchart LR
-  UI["React workspace"] --> API["Node.js API"]
-  API --> AUTH["Sessions and role checks"]
-  API --> DB[("SQLite")]
-  AUTH --> DB
+```powershell
+docker compose stop db
+& "$env:LOCALAPPDATA\DaryeelLink\pgsql16\bin\pg_ctl.exe" -D "$env:LOCALAPPDATA\DaryeelLink\data16" -l "$env:LOCALAPPDATA\DaryeelLink\postgres.log" -o '-h localhost -p 5432' -w start
 ```
-
-| Path | Responsibility |
-| --- | --- |
-| [`src/`](src/) | React workspace, navigation, forms and API client |
-| [`server/app.mjs`](server/app.mjs) | HTTP API, validation, authorization and workflow rules |
-| [`server/db.mjs`](server/db.mjs) | SQLite schema, password hashing and optional demo seed |
-| [`server-seed.json`](server-seed.json) | Fictional development fixtures |
-| [`tests/`](tests/) | API, persistence, permission and fixture tests |
-| [`e2e/`](e2e/) | Playwright browser tests |
-
-The original mock service remains available for fixture tests. The application uses the HTTP API. Public indicator charts use the stored [World Bank Somalia snapshot](src/services/world-bank.json). National observations do not describe individual facilities.
-
-## Verification
-
-```sh
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npx playwright install chromium
-npm run test:e2e
-```
-
-Browser tests use ports `5188` and `3008` and the isolated `.data/e2e.sqlite` database. Set `PLAYWRIGHT_CHANNEL=msedge` to use an installed Microsoft Edge.
-
-See the [verification workflow](.github/workflows/verify.yml) for the CI checks.
-
-## Deployment
-
-Build the client with `npm run build`. In production mode, the Node server serves the built client. Terminate TLS at a trusted reverse proxy.
-
-| Environment variable | Purpose |
-| --- | --- |
-| `NODE_ENV=production` | Enables secure cookies and serves the built client |
-| `APP_ORIGIN` | Public HTTPS origin without a trailing slash |
-| `DATABASE_PATH` | Persistent SQLite file path |
-| `HOST` | Listen address, defaults to `127.0.0.1` |
-| `PORT` | API and web port, defaults to `3001` |
-
-Production refuses demo-seeded databases and disables demo sign-in shortcuts. Provision the first administrator in a new database.
-
-```sh
-node scripts/create-user.mjs admin@example.org "Super admin" "Administrator"
-npm start
-```
-
-Set `NEW_USER_PASSWORD` securely for provisioning, using at least 12 characters, then remove it. Use the same `DATABASE_PATH` for provisioning and startup. Establish secure delivery and rotation procedures for staff passwords.
-
-## Security
-
-The API uses scrypt password hashes, hashed session tokens, HttpOnly SameSite cookies, origin checks, input validation and server-side role checks. Production cookies require HTTPS. SQLite triggers make audit events append-only through the application, with reviews stored separately. Login throttling is local to the server process.
-
-> [!IMPORTANT]
-> SQLite files are not encrypted by this application. Before handling real health information, establish encryption and backup controls, verified identity and credential management, facility-level access rules, monitoring, retention policies and incident response. Database administrators can alter the database and its audit triggers.
-
-Offline synchronization and complete Somali localization remain unfinished. See the [implementation notes](docs/PROGRESS.md) for remaining work.
-
----
-
-<div align="center">
-  <sub>Dar-Link · Health records · Blood services · Administration</sub>
-</div>

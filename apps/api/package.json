@@ -1,0 +1,43 @@
+{
+  "name": "@daryeel/api",
+  "private": true,
+  "scripts": {
+    "dev": "tsc -p tsconfig.build.json && node ../../scripts/api-dev.mjs",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "test": "jest --runInBand",
+    "prisma": "prisma"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11",
+    "@nestjs/core": "^11",
+    "@nestjs/jwt": "^11",
+    "@nestjs/platform-express": "^11",
+    "@nestjs/throttler": "^6",
+    "@prisma/client": "6.19.0",
+    "argon2": "*",
+    "class-transformer": "*",
+    "class-validator": "*",
+    "cookie-parser": "*",
+    "helmet": "*",
+    "reflect-metadata": "*",
+    "rxjs": "*"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11",
+    "@types/cookie-parser": "*",
+    "@types/express": "*",
+    "@types/jest": "^29",
+    "@types/node": "*",
+    "@types/supertest": "*",
+    "eslint": "^9",
+    "jest": "^29",
+    "prisma": "6.19.0",
+    "supertest": "*",
+    "ts-jest": "^29",
+    "tsx": "*",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "*"
+  }
+}
