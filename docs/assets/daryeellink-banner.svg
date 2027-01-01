@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="460" viewBox="0 0 1440 460" fill="none">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1440" y2="460" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#002E2C"/>
+      <stop offset="0.62" stop-color="#073832"/>
+      <stop offset="1" stop-color="#0D2925"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(460 280 -210 345 1070 32)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8FD8CB" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#8FD8CB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="938" y1="100" x2="1308" y2="376" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#153E36"/>
+      <stop offset="1" stop-color="#0A2823"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#B2E7DD" fill-opacity=".15"/>
+    </pattern>
+  </defs>
+
+  <rect width="1440" height="460" rx="28" fill="url(#background)"/>
+  <rect width="1440" height="460" rx="28" fill="url(#glow)"/>
+  <path d="M0 350C206 305 384 426 636 365C811 322 923 241 1093 267C1245 291 1338 359 1440 332V460H0V350Z" fill="#8FD8CB" fill-opacity=".035"/>
+  <rect x="900" y="28" width="510" height="404" rx="22" fill="url(#dots)"/>
+
+  <g opacity=".62" stroke="#4F9F8D" stroke-width="1.5">
+    <path d="M1043 150L1194 225L1059 324L1260 330"/>
+    <path d="M1194 225L1301 145"/>
+  </g>
+  <g fill="#8FD8CB">
+    <circle cx="1043" cy="150" r="5"/>
+    <circle cx="1194" cy="225" r="5"/>
+    <circle cx="1059" cy="324" r="5"/>
+    <circle cx="1260" cy="330" r="5"/>
+    <circle cx="1301" cy="145" r="5"/>
+  </g>
+
+  <rect x="72" y="64" width="226" height="34" rx="17" fill="#8FD8CB" fill-opacity=".13" stroke="#8FD8CB" stroke-opacity=".35"/>
+  <circle cx="91" cy="81" r="4" fill="#8FD8CB"/>
+  <text x="106" y="86" fill="#B8E8DE" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.8">HEALTH RECORDS PLATFORM</text>
+
+  <g transform="translate(74 133)" stroke="#8FD8CB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 4C14 4 8 10 8 18C8 24 12 29 18 31C19 38 25 43 32 43C39 43 44 39 46 33C54 32 60 26 60 18C60 10 53 4 45 4C41 4 37 6 34 9C31 6 27 4 23 4Z" opacity=".9"/>
+    <path d="M34 16V32M26 24H42"/>
+  </g>
+  <text x="72" y="226" fill="#F2FAF7" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="58" font-weight="750" letter-spacing="-2.3">DaryeelLink</text>
+  <text x="74" y="279" fill="#D7EEE8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="550">Shared records. Safer handoffs. Clearer care.</text>
+  <text x="75" y="319" fill="#A9CFC5" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16">A role-aware workspace for authorized facilities and care teams.</text>
+
+  <g transform="translate(74 365)">
+    <rect width="150" height="30" rx="15" fill="#0B2925" stroke="#31645A"/>
+    <text x="75" y="20" text-anchor="middle" fill="#B8E8DE" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing=".65">PATIENT RECORDS</text>
+    <rect x="162" width="140" height="30" rx="15" fill="#0B2925" stroke="#31645A"/>
+    <text x="232" y="20" text-anchor="middle" fill="#B8E8DE" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing=".65">CARE WORKFLOWS</text>
+    <rect x="314" width="144" height="30" rx="15" fill="#0B2925" stroke="#31645A"/>
+    <text x="386" y="20" text-anchor="middle" fill="#B8E8DE" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing=".65">FACILITY ACCESS</text>
+  </g>
+
+  <rect x="930" y="67" width="424" height="326" rx="20" fill="url(#card)" stroke="#397568" stroke-opacity=".75"/>
+  <text x="959" y="101" fill="#B9DED4" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6">CONNECTED CARE NETWORK</text>
+  <path d="M966 119H1318" stroke="#6B9E91" stroke-opacity=".32"/>
+
+  <rect x="962" y="138" width="174" height="72" rx="12" fill="#F6FBF9" fill-opacity=".075" stroke="#8FD8CB" stroke-opacity=".35"/>
+  <rect x="980" y="156" width="36" height="36" rx="10" fill="#8FD8CB" fill-opacity=".18"/>
+  <path d="M998 163V185M987 174H1009" stroke="#A9E5D9" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="1027" y="169" fill="#F1F8F5" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="650">Facility</text>
+  <text x="1027" y="188" fill="#A8C8BE" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Role-based workspace</text>
+
+  <rect x="1160" y="212" width="164" height="88" rx="12" fill="#F6FBF9" fill-opacity=".1" stroke="#8FD8CB" stroke-opacity=".5"/>
+  <circle cx="1185" cy="243" r="12" fill="#8FD8CB" fill-opacity=".22"/>
+  <circle cx="1185" cy="239" r="4" fill="#A9E5D9"/>
+  <path d="M1177 251C1179 245 1191 245 1193 251" stroke="#A9E5D9" stroke-width="2" stroke-linecap="round"/>
+  <text x="1207" y="240" fill="#F1F8F5" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="650">Patient record</text>
+  <text x="1207" y="259" fill="#A8C8BE" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Read-only lookup</text>
+  <rect x="1207" y="274" width="88" height="4" rx="2" fill="#8FD8CB" fill-opacity=".65"/>
+
+  <rect x="970" y="302" width="190" height="62" rx="12" fill="#F6FBF9" fill-opacity=".06" stroke="#8FD8CB" stroke-opacity=".26"/>
+  <path d="M989 323L1001 318L1013 323V335C1013 344 1007 349 1001 352C995 349 989 344 989 335V323Z" stroke="#A9E5D9" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M996 334L1000 338L1007 330" stroke="#A9E5D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1024" y="328" fill="#F1F8F5" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="650">Access recorded</text>
+  <text x="1024" y="346" fill="#A8C8BE" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Access is recorded</text>
+
+  <circle cx="1260" cy="330" r="18" fill="#8FD8CB" fill-opacity=".14" stroke="#8FD8CB" stroke-opacity=".45"/>
+  <path d="M1252 330H1268M1260 322V338" stroke="#A9E5D9" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
